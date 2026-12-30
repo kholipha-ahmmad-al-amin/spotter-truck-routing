@@ -61,7 +61,7 @@ def _osrm(points, alternatives: int) -> list[dict]:
             "annotations": "true",
         },
         headers={"User-Agent": USER_AGENT},
-        timeout=20,
+        timeout=12,
     )
     if resp.status_code != 200:
         raise RoutingError(f"Routing service returned {resp.status_code}")

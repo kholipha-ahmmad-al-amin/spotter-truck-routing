@@ -1,4 +1,5 @@
-"""Vercel Python entry point. Vercel serves the WSGI `app` object."""
+"""Vercel Python entry point. Vercel serves the WSGI `app` object.
+Original request paths are restored by planner.middleware."""
 import os
 import sys
 

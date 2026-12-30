@@ -14,7 +14,10 @@ INSTALLED_APPS = [
     "planner",
 ]
 
-MIDDLEWARE = ["django.middleware.common.CommonMiddleware"]
+MIDDLEWARE = [
+    "planner.middleware.RestoreOriginalPathMiddleware",
+    "django.middleware.common.CommonMiddleware",
+]
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"

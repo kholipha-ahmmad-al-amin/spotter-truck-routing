@@ -10,6 +10,8 @@ reach each checkpoint, scores every checkpoint with the risk rules below,
 and recommends the best route. A weather heatmap covers the trip corridor
 with a 0 to 48 hour forecast slider.
 
+Live app: https://spotter-truck-routing.pages.dev
+
 ![Desktop view](docs/screenshot-desktop.png)
 
 ## Architecture

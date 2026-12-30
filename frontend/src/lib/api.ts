@@ -13,16 +13,17 @@ export async function planTrip(
   departureIso: string,
   loadLb: number,
 ): Promise<PlanResult> {
-  const resp = await fetch("/api/plan", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      origin,
-      destination,
-      departure_time: departureIso,
-      load_lb: loadLb,
-    }),
+  const params = new URLSearchParams({
+    origin_name: origin.name,
+    origin_lat: String(origin.lat),
+    origin_lon: String(origin.lon),
+    destination_name: destination.name,
+    destination_lat: String(destination.lat),
+    destination_lon: String(destination.lon),
+    departure_time: departureIso,
+    load_lb: String(loadLb),
   });
+  const resp = await fetch(`/api/plan?${params.toString()}`);
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok) {
     throw new Error(data.error ?? "Something went wrong. Please try again.");

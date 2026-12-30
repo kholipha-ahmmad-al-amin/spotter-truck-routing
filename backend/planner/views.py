@@ -31,9 +31,29 @@ def _valid_place(value):
             and -180 <= value["lon"] <= 180)
 
 
-@api_view(["POST"])
+@api_view(["GET", "POST"])
 def plan(request):
-    data = request.data
+    # GET is the primary form: planning is a read-only computation, and
+    # query parameters keep the request cacheable and simple to share.
+    # POST with a JSON body is accepted too.
+    if request.method == "GET":
+        q = request.query_params
+        try:
+            data = {
+                "origin": {"name": q.get("origin_name", "Origin"),
+                           "lat": float(q["origin_lat"]),
+                           "lon": float(q["origin_lon"])},
+                "destination": {"name": q.get("destination_name", "Destination"),
+                                "lat": float(q["destination_lat"]),
+                                "lon": float(q["destination_lon"])},
+                "departure_time": q.get("departure_time"),
+                "load_lb": q.get("load_lb"),
+            }
+        except (KeyError, TypeError, ValueError):
+            return Response(
+                {"error": "Missing or invalid trip parameters."}, status=400)
+    else:
+        data = request.data
     origin, destination = data.get("origin"), data.get("destination")
     if not _valid_place(origin) or not _valid_place(destination):
         return Response(
@@ -75,3 +95,4 @@ def plan(request):
     except (routing.RoutingError, weather.WeatherError) as exc:
         return Response({"error": str(exc)}, status=502)
     return Response(result)
+

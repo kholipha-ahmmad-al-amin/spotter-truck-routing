@@ -147,7 +147,7 @@ class PlanTripMockedTests(SimpleTestCase):
         with patch.object(planner.routing, "get_three_routes",
                           return_value=[route]), \
              patch.object(planner.weather, "fetch_hourly",
-                          side_effect=lambda points: [fake_forecast] * len(points)):
+                          side_effect=lambda points, forecast_days=4: [fake_forecast] * len(points)):
             result = planner.plan_trip(
                 {"name": "Dallas", "lat": 32.78, "lon": -96.8},
                 {"name": "Houston", "lat": 29.76, "lon": -95.37},

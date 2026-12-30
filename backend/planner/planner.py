@@ -17,7 +17,7 @@ from .checkpoints import METERS_PER_MILE, build_checkpoints, choose_spacing_mile
 from .risk import Risk, checkpoint_risk
 
 HEATMAP_HOURS = 49  # hour 0 to hour 48 inclusive, for the slider
-MAX_HEATMAP_POINTS = 240
+MAX_HEATMAP_POINTS = 90
 
 
 def _segment_miles(checkpoints):
@@ -103,7 +103,7 @@ def _corridor_grid(routes):
     lats = [c[1] for c in samples]
     span = max(max(lons) - min(lons), max(lats) - min(lats), 0.2)
     corridor = span * 0.10
-    grid_step = span / 26
+    grid_step = span / 20
 
     points = []
     lat = min(lats) - corridor
@@ -140,7 +140,14 @@ def plan_trip(origin, destination, departure: datetime, load_lb: float):
     # One weather request for checkpoints and heatmap points together.
     checkpoint_points = [(cp.lat, cp.lon)
                          for cps in route_checkpoints for cp in cps]
-    forecasts = weather.fetch_hourly(checkpoint_points + grid_points)
+    # Only ask for as many forecast days as the trip plus heatmap needs.
+    # Open-Meteo weights each location, so a smaller request also keeps
+    # us well inside the free tier rate limit.
+    hours_needed = (departure.timestamp() + HEATMAP_HOURS * 3600
+                    - datetime.now(timezone.utc).timestamp()) / 3600
+    forecast_days = max(3, min(7, int(hours_needed // 24) + 2))
+    forecasts = weather.fetch_hourly(
+        checkpoint_points + grid_points, forecast_days=forecast_days)
     checkpoint_forecasts = forecasts[:len(checkpoint_points)]
     grid_forecasts = forecasts[len(checkpoint_points):]
 

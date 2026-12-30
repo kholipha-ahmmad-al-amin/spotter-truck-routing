@@ -37,7 +37,7 @@ def fetch_hourly(points, forecast_days: int = 4):
             "forecast_days": forecast_days,
         },
         headers={"User-Agent": USER_AGENT},
-        timeout=30,
+        timeout=20,
     )
     if resp.status_code != 200:
         raise WeatherError(f"Weather service returned {resp.status_code}")
